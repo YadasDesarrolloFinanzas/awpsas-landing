@@ -118,7 +118,7 @@ html{scroll-snap-type:y mandatory}#hero,.band{scroll-snap-align:start;scroll-sna
 #ty :checked+span{background:var(--y)}#ty :focus-visible+span{outline:3px solid #1740b0;outline-offset:2px}
 #lf .ck{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;font-weight:400;font-size:.95rem;line-height:1.35;cursor:pointer}#wl label{padding:5px 12px}#wl{background:#fff;border-radius:12px;padding:5px 0!important}#wl legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#wl .ck{font-size:.97rem;font-weight:600;align-items:center}
 #lf .ck input{width:24px;height:24px;min-height:0;margin:0;accent-color:var(--n)}
-#lp{color:#1740b0;font-weight:600}#le{color:#a3260c;font-weight:600;line-height:1.3}#le:empty{display:none}.lb{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+#lp{color:#1740b0;font-weight:600}#le{color:#a3260c;font-weight:600;line-height:1.3}#le:empty{display:none}.lb{display:grid;gap:2px}#lno{justify-self:center;min-height:44px;border-color:transparent;background:none;font-size:.95rem;font-weight:400;text-decoration:underline;padding:0 16px}
 .nav{margin-top:auto;display:flex;justify-content:space-between}.nav button{border-color:transparent;text-decoration:underline;padding-inline:4px}.nav .fin{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 20px 0 24px;border-radius:27px;background:var(--n);color:var(--c);font-size:1.1rem;text-decoration:none}.fin *{pointer-events:none}
 </style>
 <section class="band" id="op"><div class="in"><div><h2 id="oh">¿Te interesaría usar un software como este en tu negocio?</h2><div id="yn" role="group" aria-labelledby="oh"><button class="pri" data-y="Sí">Sí</button><button data-y="No">No</button></div></div><form class="quiz" id="lf" aria-labelledby="lh" novalidate hidden><h3 id="lh" tabindex="-1">¿Cómo te contactamos?</h3>
@@ -131,7 +131,7 @@ html{scroll-snap-type:y mandatory}#hero,.band{scroll-snap-align:start;scroll-sna
 <label for="lb">Nombre del negocio<input id="lb" name="organization" autocomplete="organization" maxlength="100"></label></div>
 <fieldset><legend>Tipo de negocio</legend><div id="ty"></div></fieldset>
 <label class="ck" for="lc"><input id="lc" type="checkbox"><span id="lct">Autorizo el uso de estos datos, junto con mi visita y mis respuestas, para contactarme sobre esta iniciativa de software, según la <a id="lp" href="politica.html" target="_blank" rel="noopener">política de tratamiento de datos</a>.</span></label>
-<p id="le" role="alert"></p><div class="lb"><button type="button" id="lno">Ahora no</button><button class="pri" id="ls">Enviar</button></div></form><div class="quiz" id="quiz" tabindex="-1" aria-live="polite"></div></div></section>
+<p id="le" role="alert"></p><div class="lb"><button class="pri" id="ls">Enviar</button><button type="button" id="lno">Omitir</button></div></form><div class="quiz" id="quiz" tabindex="-1" aria-live="polite"></div></div></section>
 
 <style>
 details{border-bottom:2px solid #10202f22}summary{padding:16px 0;font-weight:600;font-size:1.1rem;cursor:pointer}details p{padding-bottom:18px;max-width:44em}#ret{margin-bottom:18px}#rem{overflow-wrap:anywhere}
@@ -333,8 +333,9 @@ const cop=n=>n==0?'Solo si fuera gratis':'$'+String(n).replace(/\B(?=(\d{3})+$)/
 const USA=['Un software contable o administrativo','Una mezcla de varios'],PRE='Me preocupa el precio',steps=()=>S.a.int=='No'?(S.a.why==PRE?['why','price','dolor']:['why','dolor']):Object.keys(Q).filter(k=>k!='why'&&(k!='pago'||USA.includes(S.a.sis))),nextK=k=>{const l=steps();return l[l.indexOf(k)+1]||'end'},isLast=()=>nextK(qk)=='end';
 // Quien vuelve sigue en la primera pregunta sin responder; si ya respondió todo, ve el final.
 const pend=()=>steps().find(k=>S.a[k]===undefined)||'end';let qk=pend();
-// Con Sí, primero va el formulario de contacto y después, en el mismo lugar, las preguntas. "Ahora no" pasa directo a las preguntas.
-let form=S.a.int=='Sí'&&!S.lead&&!S.noLead&&!steps().some(k=>S.a[k]!==undefined);
+// Con Sí, primero va el formulario de contacto y después, en el mismo lugar, las preguntas. "Omitir" pasa a las preguntas. Al volver, se pide de nuevo
+// si no lo envió ni lo omitió.
+let form=S.a.int=='Sí'&&!S.lead&&!S.noLead;
 // La encuesta se envía completa al terminar, o con lo respondido si la persona sale antes.
 const flush=keep=>{if(!S.dirty)return;S.dirty=false;save();const l=steps().filter(k=>S.a[k]!==undefined);survey('encuesta',[['int','Interés'],...l.map(k=>[k,Q[k][0]])].map(([k,t])=>t+': '+S.a[k]).join('; '),{...Object.fromEntries(['int',...l].map(k=>['enc_'+k,S.a[k]])),...(S.a.dolor?{enc_dolor_sug:(S.sug||[]).join('; ')}:{}),completa:pend()=='end',tipo:S.t||''},keep).then(ok=>{if(!ok&&ON){S.dirty=true;save()}})};
 const answer=(k,v)=>{S.a[k]=v;if(k=='int'&&v=='Sí')delete S.a.why;S.dirty=!!S.a.int;save()};
