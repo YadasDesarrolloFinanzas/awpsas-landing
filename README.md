@@ -53,7 +53,7 @@ Abre la página con `#prueba` al final de la dirección, vota, responde la encue
 **Encuestas** (evento `survey sent`), siempre que la persona pulsa enviar o responde:
 
 - Votos: `votos`, `orden`, `tipo`
-- Encuesta: `enc_int`, `enc_dolor` (texto libre, hasta 500 caracteres), `enc_dolor_sug` (las sugerencias que tocó y siguen en el texto, en orden y separadas por `; `), `enc_why`, `enc_price`, `enc_sis`, `enc_pago` (cuánto paga hoy por software; solo si `enc_sis` indica que usa uno o una mezcla), `enc_tam`, `completa` (verdadero solo si respondió todas las preguntas que le corresponden)
+- Encuesta: `enc_int`, `enc_dolor` (texto libre, hasta 500 caracteres), `enc_dolor_sug` (las sugerencias que tocó y siguen en el texto, en orden y separadas por `; `), `enc_why`, `enc_price`, `enc_sis`, `enc_pago` (cuánto paga hoy por software; solo si `enc_sis` indica que usa uno o una mezcla), `enc_tam`, `completa` (verdadero solo si respondió todas las preguntas que le corresponden). Se envía tras cada respuesta: una persona tiene varios `survey sent` con el mismo `$survey_submission_id`; usa el último
 - Contacto: `nombre`, `telefono`, `negocio`, `tipo`, `quiere_notificacion`, `quiere_piloto`, `quiere_contacto`, `origen` (`video` si usó el botón "Me interesa", `encuesta` si lo llenó en la tercera sección)
 - `visita`: solo si la persona autorizó (ver abajo)
 
