@@ -19,7 +19,7 @@ Mientras `config.js` esté vacío, la página funciona en modo de prueba y no en
 - [x] Audio del video generado con el plan Starter de ElevenLabs, que incluye licencia comercial. Este repositorio es público y contiene el video.
 - [ ] `sitio/politica.html` aprobada por YADAS, incluido el plazo de conservación (propuesto: 6 meses después de cerrar el estudio). **No compartas la landing antes.** Al aprobarla: quita el recuadro de pendiente, pon la versión y la fecha de vigencia, y cambia `POLITICA` en `index.html`. Después, cada cambio del texto lleva una versión nueva; el historial de Git conserva las anteriores.
 - [ ] Datos de la bujía del video confirmados con el catálogo.
-- [ ] Empresa responsable definida. Desde el 2026-12-29 la landing no nombra a Yadas, salvo en la política y sus enlaces. Al definirla: cambia `politica.html` y el enlace a la política general, al final de `index.html`.
+- [ ] Empresa responsable definida. Desde el 2026-12-29 la landing no nombra a Yadas, salvo en `politica.html` y en la dirección (no en el texto) del enlace a la política general. Al definirla: cambia `politica.html` y el enlace a la política general, al final de `index.html`.
 
 ## 1. PostHog
 
