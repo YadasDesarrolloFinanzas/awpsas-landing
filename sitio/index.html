@@ -109,6 +109,10 @@ html{scroll-snap-type:y mandatory}#hero,.band{scroll-snap-align:start;scroll-sna
 #pv::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--tr)}#pv::-moz-range-track{height:12px;border-radius:6px;background:var(--tr)}
 #pv::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-9px;border-radius:50%;background:var(--y);border:3px solid var(--n)}#pv::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--y);border:3px solid var(--n)}
 #pv.no{--tr:#10202f26}#pv.no::-webkit-slider-thumb{background:#fff}#pv.no::-moz-range-thumb{background:#fff}.pe{font-size:.95rem;line-height:1.35;text-align:center}#pk{margin-top:8px}#pk:disabled{opacity:.45;cursor:default}
+/* Pregunta abierta: las sugerencias miden 36px de alto, y ::after amplía a 44px la zona que responde al toque. */
+#dol{display:block;width:100%;height:132px;resize:none;overscroll-behavior:contain;font:400 1.05rem/1.45 Barlow,sans-serif;color:var(--n);background:#fff;border:1.5px solid var(--n);border-radius:14px;padding:12px 14px}#dol::placeholder{color:#5a6872;opacity:1}
+#sug{display:flex;flex-wrap:wrap;gap:8px 6px}#sug button{position:relative;min-height:36px;padding:4px 11px;font-size:.9rem;border:1.5px solid #10202f99;border-radius:18px}#sug button::after{content:"";position:absolute;inset:-5.5px -4px}#sug button[aria-pressed=true]{background:var(--y);color:var(--n);border-color:var(--n)}
+@media(max-width:480px){.quiz:has(#dol){padding:18px 16px 10px;gap:12px}}
 #lf{gap:12px}#lh,#quiz{outline:0}.cs{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}.cs label:last-child{grid-column:1/-1}.cs label{display:grid;gap:4px;font-weight:600}#lf input:not([type=radio],[type=checkbox]){width:100%;border:1.5px solid var(--n);padding:9px 12px;background:#fff;font-weight:400;font-size:1rem}
 #lf fieldset{border:0;padding:0;margin:0}#lf legend{font-weight:600;padding:0 0 6px}#ty{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ty input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}#ty label{position:relative}#ty span{display:grid;place-items:center;min-height:44px;border:1.5px solid var(--n);border-radius:10px;font-weight:600;cursor:pointer}
 #ty :checked+span{background:var(--y)}#ty :focus-visible+span{outline:3px solid #1740b0;outline-offset:2px}
@@ -178,7 +182,7 @@ const c=[['whatsapp','WhatsApp'],['facebook','Facebook'],['instagram','Instagram
 // Autorización (S.con): solo existe desde que la persona envía su calificación o autoriza al dejar sus datos. Desde ahí el recorrido lleva
 // "persona", el mismo identificador de sus respuestas, y las respuestas llevan "visita". Sin autorización, ninguno de los dos se envía.
 // Si cambia un texto de aceptación, cambia aquí su versión. POLITICA es la versión de politica.html: debe coincidir con la que muestra esa página.
-const POLITICA='borrador-1',TEXTOS={votar:'votar-1',contacto:'contacto-2'},acepta=(k,el)=>({autoriza:true,autorizacion_accion:k,autorizacion_version:TEXTOS[k],autorizacion_texto:el.textContent.trim(),autorizacion_fecha:new Date().toISOString(),politica:el.querySelector('a').href,politica_version:POLITICA});
+const POLITICA='borrador-2',TEXTOS={votar:'votar-1',contacto:'contacto-2'},acepta=(k,el)=>({autoriza:true,autorizacion_accion:k,autorizacion_version:TEXTOS[k],autorizacion_texto:el.textContent.trim(),autorizacion_fecha:new Date().toISOString(),politica:el.querySelector('a').href,politica_version:POLITICA});
 const autoriza=a=>{S.con=a;delete S.baja;save();$('av').hidden=true;verRetiro()},verRetiro=()=>{$('ret').hidden=!S.con;if(S.con)$('rem').hidden=true};
 // Al retirarla, la visita sigue con otro identificador, para que lo que venga después no quede unido a la persona. Si el aviso no llega, se reintenta al volver.
 const retiro=async()=>{if(S.baja&&await post('consent_withdrawn',S.baja)){delete S.baja;save()}};
@@ -233,6 +237,8 @@ $('func').addEventListener('touchstart',e=>{ty=e.touches.length==1?e.touches[0].
 $('func').addEventListener('touchmove',e=>{if(ty===null)return;td=ty-e.touches[0].clientY;if(edge===null&&Math.abs(td)>3)edge=!L.contains(e.target)||room(td)<=2;if(edge&&e.cancelable)e.preventDefault()},{passive:false});
 $('func').addEventListener('touchend',()=>{if(ty!==null&&edge&&Math.abs(td)>60)leave(td);ty=null});
 addEventListener('wheel',e=>{if(e.ctrlKey||document.querySelector('dialog[open]')||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY)return;
+// Si el texto de la pregunta abierta no cabe, la rueda lo mueve a él.
+const tx=e.target.id=='dol'&&e.target;if(tx&&(e.deltaY>0?tx.scrollHeight-tx.clientHeight-tx.scrollTop:tx.scrollTop)>2)return;
 const now=performance.now();if(now<lock){e.preventDefault();lock=Math.min(cap,Math.max(lock,now+120));return}
 const i=SEC.findLastIndex(s=>s.offsetTop<=scrollY+3),s=SEC[Math.max(i,0)];let y;
 // Votación: la rueda mueve la lista; para salir hace falta un gesto nuevo en el borde.
@@ -310,6 +316,7 @@ ev('features_voted',{cantidad:nr()});S.sent=ok?'ph':'local';save();$('list').scr
 paint();if(sent)results();
 // Interés, contacto y encuesta. Preguntas según los experimentos y la caracterización del plan de validación.
 const Q={
+dolor:['¿Cuál es el mayor dolor de cabeza de tu negocio hoy?',['Sistema lento','Encontrar inventario','Inventario no cuadra','Hallar equivalencias','Saber cuánto pedir','Demoras al cotizar','Precios al día','Cobrar cartera','Cuadrar la caja','Depender de uno solo']],
 price:['¿Cuánto estarías dispuesto a pagar al mes por un software como este?',['No me interesa a ningún precio','Aún no lo tengo definido']],
 why:['¿Cuál es la razón principal?',['Estoy bien con mi sistema actual','Me preocupa el precio','Cambiar de sistema es difícil','Me falta confianza o información','Otra razón']],
 sis:['¿Con qué manejas hoy tu negocio?',['Un software contable o administrativo','Excel','Cuadernos o papel','Una mezcla de varios']],
@@ -319,13 +326,13 @@ nube:['¿Usarías un software en la nube, al que entras por internet desde cualq
 tam:['¿Cuántas personas trabajan en tu negocio?',['Solo yo','De 2 a 10','De 11 a 50','Más de 50']],};
 // Precio: barra de 0 a 500.000 en pasos de 50.000. No hay valor hasta que la persona la toca, para no sugerir una respuesta.
 const cop=n=>n==0?'Solo si fuera gratis':'$'+String(n).replace(/\B(?=(\d{3})+$)/g,'.')+(n==500000?' o más':'')+' al mes';
-const PRE='Me preocupa el precio',steps=()=>S.a.int=='No'?(S.a.why==PRE?['why','price']:['why']):Object.keys(Q).filter(k=>k!='why'),nextK=k=>{const l=steps();return l[l.indexOf(k)+1]||'end'},isLast=()=>nextK(qk)=='end';
+const PRE='Me preocupa el precio',steps=()=>S.a.int=='No'?(S.a.why==PRE?['why','price','dolor']:['why','dolor']):Object.keys(Q).filter(k=>k!='why'),nextK=k=>{const l=steps();return l[l.indexOf(k)+1]||'end'},isLast=()=>nextK(qk)=='end';
 // Quien vuelve sigue en la primera pregunta sin responder; si ya respondió todo, ve el final.
 const pend=()=>steps().find(k=>S.a[k]===undefined)||'end';let qk=pend();
 // Con Sí, primero va el formulario de contacto y después, en el mismo lugar, las preguntas. "Ahora no" pasa directo a las preguntas.
 let form=S.a.int=='Sí'&&!S.lead&&!S.noLead&&!steps().some(k=>S.a[k]!==undefined);
 // La encuesta se envía completa al terminar, o con lo respondido si la persona sale antes.
-const flush=keep=>{if(!S.dirty)return;S.dirty=false;save();const l=steps().filter(k=>S.a[k]!==undefined);survey('encuesta',[['int','Interés'],...l.map(k=>[k,Q[k][0]])].map(([k,t])=>t+': '+S.a[k]).join('; '),{...Object.fromEntries(['int',...l].map(k=>['enc_'+k,S.a[k]])),completa:pend()=='end',tipo:S.t||''},keep).then(ok=>{if(!ok&&ON){S.dirty=true;save()}})};
+const flush=keep=>{if(!S.dirty)return;S.dirty=false;save();const l=steps().filter(k=>S.a[k]!==undefined);survey('encuesta',[['int','Interés'],...l.map(k=>[k,Q[k][0]])].map(([k,t])=>t+': '+S.a[k]).join('; '),{...Object.fromEntries(['int',...l].map(k=>['enc_'+k,S.a[k]])),...(S.a.dolor?{enc_dolor_sug:(S.sug||[]).join('; ')}:{}),completa:pend()=='end',tipo:S.t||''},keep).then(ok=>{if(!ok&&ON){S.dirty=true;save()}})};
 const answer=(k,v)=>{S.a[k]=v;if(k=='int'&&v=='Sí')delete S.a.why;S.dirty=!!S.a.int;save()};
 // Resumen de la visita: se envía cada vez que la página se oculta o se cierra. Cuenta el último de cada visita.
 let activo=0,desde=document.hidden?null:performance.now(),ultimo='';
@@ -333,19 +340,28 @@ const salida=()=>$('cm').open&&!S.lead?'Formulario de contacto (video)':sec==1?(
 const resumen=()=>{if(desde!==null){activo+=performance.now()-desde;desde=null}const r={salida:salida(),encuesta:!S.a.int?'Sin empezar':form||pend()!='end'?paso():'Completa',seccion_maxima:NOM[Math.max(...llego)],video_segundos:vistos.size,video_segundos_con_sonido:oidos.size,video_porcentaje:porc()},k=JSON.stringify([r,Math.round(activo/1000)]);if(k==ultimo)return;ultimo=k;ev('visit_summary',{...r,segundos_activos:Math.round(activo/1000)},true)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden'){flush(true);resumen()}else desde=performance.now()});addEventListener('pagehide',resumen);addEventListener('pageshow',()=>{if(desde===null&&!document.hidden)desde=performance.now()});
 const ARROW='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 4v17M5 13.500l8 8 8-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const quiz=()=>{$('lf').hidden=!form;$('quiz').hidden=form||!S.a.int;const l=steps(),q=Q[qk],i=q?l.indexOf(qk):l.length;const last=q&&isLast(),has=S.a[qk]!==undefined,direct=last||has;$('quiz').innerHTML=`<div class="dots">${l.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>`+(q?`<b>${q[0]}</b>${qk=='price'?`<div class="pr"><output id="po" for="pv"></output><input type="range" id="pv" min="0" max="500000" step="50000" value="${typeof S.a.price=='number'?S.a.price:0}" autocomplete="off" aria-label="Valor mensual en pesos colombianos" aria-describedby="ph"><p class="pe" id="ph">Mueve la barra hasta el valor que pagarías al mes y toca ${last?'Terminar':has?'Siguiente':'Confirmar'}.</p>${direct?'':'<button class="pri" id="pk">Confirmar</button>'}</div>`:''}<div class="opts">${q[1].map(o=>`<button data-o="${o}" aria-pressed="${S.a[qk]==o}">${o}</button>`).join('')}</div>`:'<b>Gracias por tu opinión.</b><p>Con tus respuestas decidimos qué diseñar primero.</p>'+(S.a.int=='Sí'?(S.lead?'<p>También recibimos tus datos.</p>':'<div class="opts"><button class="pri" data-c="1">Dejar mis datos</button></div>'):''))+`<div class="nav"><button data-n="-1" ${i?'':'style="visibility:hidden"'}>Atrás</button>${last?'<button class="fin" data-f="1">Terminar'+ARROW+'</button>':q?`<button data-n="1">${has?'Siguiente':'Omitir'}</button>`:''}</div>`;if(q&&qk=='price')slide();if(!q&&S.a.int)flush();pregunta()};
+const quiz=()=>{$('lf').hidden=!form;$('quiz').hidden=form||!S.a.int;const l=steps(),q=Q[qk],i=q?l.indexOf(qk):l.length;const last=q&&isLast(),has=S.a[qk]!==undefined,direct=last||has;$('quiz').innerHTML=`<div class="dots">${l.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>`+(q?`<b>${q[0]}</b>${qk=='price'?`<div class="pr"><output id="po" for="pv"></output><input type="range" id="pv" min="0" max="500000" step="50000" value="${typeof S.a.price=='number'?S.a.price:0}" autocomplete="off" aria-label="Valor mensual en pesos colombianos" aria-describedby="ph"><p class="pe" id="ph">Mueve la barra hasta el valor que pagarías al mes y toca ${last?'Terminar':has?'Siguiente':'Confirmar'}.</p>${direct?'':'<button class="pri" id="pk">Confirmar</button>'}</div>`:''}${qk=='dolor'?`<textarea id="dol" maxlength="${TOPE}" aria-label="${q[0]}" placeholder="Escríbelo con tus palabras o toca una sugerencia"></textarea><div id="sug" role="group" aria-label="Sugerencias para agregar al texto">${S.od.map(t=>`<button type="button">${t}</button>`).join('')}</div>`:`<div class="opts">${q[1].map(o=>`<button data-o="${o}" aria-pressed="${S.a[qk]==o}">${o}</button>`).join('')}</div>`}`:'<b>Gracias por tu opinión.</b><p>Con tus respuestas decidimos qué diseñar primero.</p>'+(S.a.int=='Sí'?(S.lead?'<p>También recibimos tus datos.</p>':'<div class="opts"><button class="pri" data-c="1">Dejar mis datos</button></div>'):''))+`<div class="nav"><button data-n="-1" ${i?'':'style="visibility:hidden"'}>Atrás</button>${last?'<button class="fin" data-f="1">Terminar'+ARROW+'</button>':q?`<button data-n="1">${has?'Siguiente':'Omitir'}</button>`:''}</div>`;if(q&&qk=='price')slide();if(q&&qk=='dolor')dolor();if(!q&&S.a.int)flush();pregunta()};
 // Cada paso de la encuesta se registra la primera vez que se ve en la visita.
 const paso=()=>form?'Formulario de contacto':Q[qk]?Q[qk][0]:'Terminada con preguntas sin responder',pasos=new Set();
 const pregunta=()=>{if(sec!=2||!S.a.int||!(form||Q[qk])||pasos.has(paso()))return;pasos.add(paso());ev('survey_step',{paso:paso()})};
+// Pregunta abierta. Tocar una sugerencia la agrega al texto, separada por coma; tocarla otra vez la quita. Lo escrito vive en `bor` y solo se
+// guarda al tocar Siguiente, Terminar o Atrás. S.sug guarda, en orden, las sugerencias que tocó, para distinguirlas de sus propias palabras.
+let bor=null,sug=S.sug||[];const TOPE=500,DOL=Q.dolor[1],hay=t=>new RegExp('(^|[,\\n]\\s*)'+t+'(?=\\s*([,\\n]|$))','i');
+if(!(Array.isArray(S.od)&&S.od.length==DOL.length&&DOL.every(t=>S.od.includes(t)))){S.od=DOL.map(t=>[Math.random(),t]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);save()}
+const dolor=()=>{const d=$('dol'),pinta=()=>{$('sug').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',hay(b.textContent).test(d.value)));const s=$('quiz').querySelector('[data-n="1"]');if(s)s.textContent=d.value.trim()?'Siguiente':'Omitir'};
+d.value=bor??S.a.dolor??'';pinta();d.oninput=()=>{bor=d.value;pinta()};
+$('sug').onclick=e=>{const t=e.target.closest('button')?.textContent;if(!t)return;if(hay(t).test(d.value)){d.value=d.value.replace(hay(t),'').replace(/^[\s,]+/,'');sug=sug.filter(x=>x!=t)}
+else{const v=d.value.replace(/[\s,]+$/,''),x=v?v+', '+t:t;if(x.length>TOPE)return;d.value=x;sug=[...sug.filter(x=>x!=t),t]}bor=d.value;d.scrollTop=d.scrollHeight;pinta()}};
+const guardaDolor=()=>{if(bor===null)return;const t=bor.trim();bor=null;S.sug=sug=sug.filter(x=>hay(x).test(t));if(t)answer('dolor',t);else if(S.a.dolor!==undefined){delete S.a.dolor;S.dirty=true;save()}};
 const slide=()=>{const v=$('pv'),set=on=>{if($('pk'))$('pk').disabled=!on;v.classList.toggle('no',!on);v.style.setProperty('--p',`calc(15px + (100% - 30px) * ${v.value/500000})`);$('po').textContent=on?cop(+v.value):'Desliza para elegir';v.setAttribute('aria-valuetext',on?cop(+v.value):'Sin elegir')};set(typeof S.a.price=='number');const use=()=>{set(true);if(!$('pk')){answer('price',+v.value);$('quiz').querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',false))}};v.oninput=v.onpointerup=use;v.onkeyup=e=>{if(/Arrow|Home|End|Page| /.test(e.key))use()};if($('pk'))$('pk').onclick=e=>{e.stopPropagation();answer('price',+v.value);qk=nextK('price');quiz()}};
-// Las preguntas aparecen al elegir Sí o No. Con No solo se pregunta la razón y, si es el precio, cuánto pagaría.
+// Las preguntas aparecen al elegir Sí o No. Con No se pregunta la razón; si es el precio, cuánto pagaría; y el mayor dolor.
 const pick=y=>{const was=S.a.int;answer('int',y);if(was!=y)ev(y=='Sí'?'software_interest':'software_rejected');if(was!=y)qk=steps()[0];form=y=='Sí'&&!S.lead;if(form)fill();quiz();paint()};
 // Muestra la sección completa si cabe en la pantalla; si no, sube hasta el formulario o la pregunta.
 const go=()=>{const b=form?$('lf'):$('quiz');($('op').offsetHeight>innerHeight+3?b:$('op')).scrollIntoView();(form?$('lh'):b).focus({preventScroll:true})};
 const interest=y=>{pick(y);go()};
 $('yn').onclick=e=>{const y=e.target.dataset.y;if(y)interest(y)};
 // En la última pregunta, elegir solo marca la respuesta; "Terminar" cierra la encuesta y baja a la sección siguiente.
-$('quiz').onclick=e=>{const {o,n,c,f}=e.target.dataset;if(f){qk='end';quiz();SEC.at(-1).scrollIntoView();return}if(c){form=true;fill();quiz();go();return}if(o){answer(qk,o);if(!isLast())qk=nextK(qk);quiz();$('quiz').querySelector('[data-f]')?.focus({preventScroll:true})}
+$('quiz').onclick=e=>{const {o,n,c,f}=e.target.dataset;if(qk=='dolor'&&(n||f))guardaDolor();if(f){qk='end';quiz();SEC.at(-1).scrollIntoView();return}if(c){form=true;fill();quiz();go();return}if(o){answer(qk,o);if(!isLast())qk=nextK(qk);quiz();$('quiz').querySelector('[data-f]')?.focus({preventScroll:true})}
 else if(n>0){qk=nextK(qk);quiz()}else if(n){const l=steps(),i=qk=='end'?l.length:l.indexOf(qk);qk=l[Math.max(0,i-1)];quiz()}};
 // Formulario de contacto
 $('ty').innerHTML=KIND.map(k=>`<label><input type="radio" name="ty" value="${k}" required><span>${k}</span></label>`).join('');
