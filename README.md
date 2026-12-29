@@ -53,7 +53,7 @@ Abre la página con `#prueba` al final de la dirección, vota, responde la encue
 **Encuestas** (evento `survey sent`), siempre que la persona pulsa enviar o responde:
 
 - Votos: `votos`, `orden`, `tipo`
-- Encuesta: `enc_int`, `enc_dolor` (texto libre, hasta 500 caracteres), `enc_dolor_sug` (las sugerencias que tocó y siguen en el texto, en orden y separadas por `; `), `enc_why`, `enc_price`, `enc_sis`, `enc_sat`, `enc_mig`, `enc_nube`, `enc_tam`, `completa` (verdadero solo si respondió todas las preguntas que le corresponden)
+- Encuesta: `enc_int`, `enc_dolor` (texto libre, hasta 500 caracteres), `enc_dolor_sug` (las sugerencias que tocó y siguen en el texto, en orden y separadas por `; `), `enc_why`, `enc_price`, `enc_sis`, `enc_pago` (cuánto paga hoy por software; solo si `enc_sis` indica que usa uno o una mezcla), `enc_tam`, `completa` (verdadero solo si respondió todas las preguntas que le corresponden)
 - Contacto: `nombre`, `telefono`, `negocio`, `tipo`, `quiere_notificacion`, `quiere_piloto`, `quiere_contacto`, `origen` (`video` si usó el botón "Me interesa", `encuesta` si lo llenó en la tercera sección)
 - `visita`: solo si la persona autorizó (ver abajo)
 
@@ -76,7 +76,7 @@ El identificador de estos eventos (`visita`) es al azar, cambia cada vez que se 
 - `survey_step`: `paso` de la encuesta (la pregunta o el formulario de contacto) que vio por primera vez en la visita. No incluye la respuesta.
 - `visit_summary`: `segundos_activos`, `video_segundos`, `video_segundos_con_sonido`, `video_porcentaje`, `seccion_maxima`, `salida` (el punto exacto donde estaba al salir) y `encuesta` (el paso en que quedó la encuesta). Se envía cada vez que la página se oculta, así que una visita puede tener varios: usa el último de cada `visita`.
 
-`version` vale 2 desde que existen estos datos. El tablero de PostHog excluye la versión 1, que incluye las pruebas previas al lanzamiento.
+`version` vale 3 desde que cambiaron la pregunta de interés, la del precio y las casillas del contacto, que ya no vienen marcadas: esas respuestas no se comparan con las de la versión 2. También se retiraron `enc_sat`, `enc_mig` y `enc_nube`. El tablero de PostHog excluye la versión 1, que incluye las pruebas previas al lanzamiento.
 
 Cuenta siempre el último envío de cada `distinct_id`. Una persona que edita su voto genera más de un evento, todos con el mismo `$survey_submission_id`, para que PostHog los cuente como una sola respuesta.
 
