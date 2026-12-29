@@ -2,6 +2,8 @@
 
 Página publicada en Vercel: https://awpsas.vercel.app. Los votos, la encuesta y los contactos se guardan en PostHog.
 
+Este es el único repositorio activo desde el 2026-12-29. `FelipeOrdonezA/test-concept-landing` se conserva como archivo y ya no publica.
+
 | Archivo | Para qué sirve |
 |---|---|
 | `sitio/index.html` | La landing |
