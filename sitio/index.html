@@ -138,7 +138,7 @@ details{border-bottom:2px solid #10202f22}summary{padding:16px 0;font-weight:600
 footer{margin-top:36px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
 .pol{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:4px 24px;font-size:.95rem}.pol a{color:#1740b0;font-weight:600;padding:8px 0}
 </style>
-<section class="band"><div class="in"><h2 style="margin-bottom:14px">Preguntas frecuentes</h2>
+<section class="band" tabindex="-1" style="outline:0" aria-labelledby="pf"><div class="in"><h2 id="pf" style="margin-bottom:14px">Preguntas frecuentes</h2>
 <details><summary>¿Ya puedo usar el software?</summary><p>Todavía no. Estamos validando qué necesitan los negocios de autopartes antes de construirlo. Tus respuestas nos ayudan a decidir qué va primero.</p></details>
 <details><summary>¿Cuánto va a costar?</summary><p>Aún no hay un precio definido. Por eso te preguntamos cuánto pagarías al mes.</p></details>
 <details><summary>¿Qué es el programa piloto?</summary><p>Un grupo de negocios que probará el software gratis, antes que los demás, y nos dirá qué mejorar. Si te interesa, déjanos tus datos y te avisamos cuando empiece.</p></details>
@@ -153,7 +153,15 @@ dialog{border:0;border-radius:22px;padding:0;width:min(480px,calc(100vw - 24px))
 <dialog id="dlg" aria-labelledby="dt"><div class="dl"><div class="dh"><svg class="ic" viewBox="0 0 48 48" id="di" aria-hidden="true"></svg><h3 id="dt"></h3></div><p id="dd"></p><button class="pri" id="x">Cerrar</button></div></dialog>
 <dialog id="cm" aria-labelledby="lh"><button id="cmx" type="button" aria-label="Cerrar"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 4l14 14M18 4L4 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><div id="cmf"></div><div class="dl" id="cmo" hidden><h3 id="cmt" tabindex="-1">¡Gracias por tu interés!</h3><p>Recibimos tus datos.</p><button class="pri" id="cmv">Seguir viendo el video</button></div></dialog>
 <dialog id="tp" aria-labelledby="tph"><div class="dl"><h3 id="tph">¿Qué tipo de negocio tienes?</h3><div id="tpo"></div><p style="font-size:.95rem">Guardamos tu calificación y el tipo de negocio para calcular los resultados.</p></div></dialog>
+<dialog id="gr" aria-labelledby="grt" aria-describedby="grp"><div><svg viewBox="0 0 120 120" aria-hidden="true"><g id="grg"><circle cx="60" cy="60" r="49" pathLength="20" stroke-dasharray="1 1"/><circle cx="60" cy="60" r="42"/></g><path d="M41 61l13 13 26-27" pathLength="1"/></svg><h2 id="grt">¡Gracias por tu opinión!</h2><p id="grp">Con tus respuestas decidimos qué diseñar primero.</p></div></dialog>
 <style>
+/* Agradecimiento al terminar la encuesta: el piñón gira, se dibuja el visto y entra el texto. Cuánto dura lo decide GRACIAS, en el script. */
+#gr{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;outline:0;background:var(--n);color:var(--c);cursor:pointer;animation:grf .25s ease-out}#gr[open]{display:grid;place-items:center}#gr.out{opacity:0;transition:opacity .35s}
+#gr>div{padding:24px;text-align:center}#gr svg{width:clamp(130px,36vw,170px);display:block;margin:0 auto 22px}#gr p{margin-top:10px;font-size:1.15rem;text-wrap:balance}
+#grg{transform-origin:60px 60px;animation:grg .9s cubic-bezier(.2,.9,.3,1.15) both}#grg circle{fill:var(--y)}#grg circle:first-child{fill:none;stroke:var(--y);stroke-width:14}
+#gr path{fill:none;stroke:var(--n);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:grv .4s ease-out .6s both}
+#grt{animation:grx .45s ease-out .35s both}#grp{animation:grx .45s ease-out .5s both}
+@keyframes grf{from{opacity:0}}@keyframes grg{from{transform:rotate(-200deg) scale(.2);opacity:0}}@keyframes grv{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}}@keyframes grx{from{opacity:0;transform:translateY(18px)}}
 #cm{overscroll-behavior:contain}#cmx{position:absolute;z-index:1;top:10px;right:10px;width:44px;min-height:44px;padding:0;border-color:transparent;display:grid;place-items:center}#cm .quiz{border-radius:0;min-height:0}#cm h3{padding-right:40px;outline:0}
 #tpo{display:grid;grid-template-columns:1fr 1fr;gap:8px}#tpo button:last-child{grid-column:1/-1;border-color:transparent;text-decoration:underline}
 </style>
@@ -366,8 +374,13 @@ const pick=y=>{const was=S.a.int;answer('int',y);if(was!=y)ev(y=='Sí'?'software
 const go=()=>{const b=form?$('lf'):$('quiz');($('op').offsetHeight>innerHeight+3?b:$('op')).scrollIntoView();(form?$('lh'):b).focus({preventScroll:true})};
 const interest=y=>{pick(y);go()};
 $('yn').onclick=e=>{const y=e.target.dataset.y;if(y)interest(y)};
-// En la última pregunta, elegir solo marca la respuesta; "Terminar" cierra la encuesta y baja a la sección siguiente.
-$('quiz').onclick=e=>{const {o,n,c,f}=e.target.dataset;if(qk=='dolor'&&(n||f))guardaDolor();if(f){qk='end';quiz();SEC.at(-1).scrollIntoView();return}if(c){form=true;fill();quiz();go();return}if(o){answer(qk,o);if(!isLast())qk=nextK(qk);quiz();$('quiz').querySelector('[data-f]')?.focus({preventScroll:true})}
+// En la última pregunta, elegir solo marca la respuesta; "Terminar" cierra la encuesta, agradece y pasa a la sección siguiente.
+// El agradecimiento dura GRACIAS milisegundos. Un toque o Esc lo adelanta; el primer medio segundo no cuenta, por si fue un doble clic.
+const GRACIAS=2400;let grt,grd=0;
+const sigue=()=>{if(!$('gr').open||$('gr').classList.contains('out'))return;clearTimeout(grt);const s=SEC.at(-1);s.scrollIntoView({behavior:'instant'});$('gr').classList.add('out');setTimeout(()=>{$('gr').close();$('gr').classList.remove('out');s.focus({preventScroll:true})},calm?0:350)};
+const gracias=()=>{$('gr').showModal();grd=performance.now()+500;grt=setTimeout(sigue,GRACIAS)};
+$('gr').onclick=()=>{if(performance.now()>grd)sigue()};$('gr').oncancel=e=>{e.preventDefault();sigue()};
+$('quiz').onclick=e=>{const {o,n,c,f}=e.target.dataset;if(qk=='dolor'&&(n||f))guardaDolor();if(f){qk='end';quiz();gracias();return}if(c){form=true;fill();quiz();go();return}if(o){answer(qk,o);if(!isLast())qk=nextK(qk);quiz();$('quiz').querySelector('[data-f]')?.focus({preventScroll:true})}
 else if(n>0){qk=nextK(qk);quiz()}else if(n){const l=steps(),i=qk=='end'?l.length:l.indexOf(qk);qk=l[Math.max(0,i-1)];quiz()}};
 // Formulario de contacto
 $('ty').innerHTML=KIND.map(k=>`<label><input type="radio" name="ty" value="${k}" required><span>${k}</span></label>`).join('');
