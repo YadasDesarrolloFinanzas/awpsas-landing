@@ -50,7 +50,7 @@ html{scroll-snap-type:y mandatory}#hero,.band{scroll-snap-align:start;scroll-sna
 .side{align-content:center;gap:22px;padding:6vw max(4vw,40px) 6vw max(5vw,calc((100vw - 1120px)/2))}.side h1,.side .ex{display:block}.side h1{font-size:clamp(2.6rem,4.4vw,4rem)}.side .ex{font-size:1.2rem;max-width:32em}.bt{max-width:400px}.side small{font-size:.95rem}}
 </style>
 <header id="hero">
-<div class="vid"><video id="v" src="video.mp4" poster="poster.jpg" playsinline preload="auto" aria-label="Video narrado: un día en el negocio de autopartes de Carlos"></video><button id="play" hidden>Ver video con sonido</button><button id="cd" aria-label="Ir a la votación" hidden><span id="cdn">3</span><span>Votar</span></button><button id="ico" aria-label="Activar sonido" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button><button id="mi" aria-haspopup="dialog" hidden>Me interesa</button><p id="cap" aria-hidden="true" hidden></p></div>
+<div class="vid"><video id="v" src="video.mp4" poster="poster.jpg" playsinline preload="auto" aria-label="Video narrado: un día en el negocio de autopartes de Carlos"></video><button id="play" hidden>Ver video con sonido</button><button id="cd" aria-label="Continuar a la votación" hidden><span id="cdn">3</span><span>Continuar</span></button><button id="ico" aria-label="Activar sonido" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button><button id="mi" aria-haspopup="dialog" hidden>Me interesa</button><p id="cap" aria-hidden="true" hidden></p></div>
 <div class="side"><p class="ex" style="font-weight:600">Software ERP Especializado para negocios de autopartes</p>
 <h1>¿Y si existiera un software diseñado específicamente para los desafíos de tu negocio de autopartes?</h1>
 <input type="range" id="pg" min="0" max="133.6" step="0.1" value="0" autocomplete="off" aria-label="Adelantar o devolver el video">
@@ -80,7 +80,7 @@ html{scroll-snap-type:y mandatory}#hero,.band{scroll-snap-align:start;scroll-sna
 .so select{font:600 .92rem Barlow,sans-serif;color:var(--n);min-height:44px;border:1.5px solid var(--n);border-radius:12px;background:transparent;padding:6px 10px;max-width:100%}#send{animation:up .3s ease-out}@keyframes up{from{transform:translateY(70px)}}
 #next{width:54px;height:54px;padding:0;border-radius:50%;background:var(--n);color:var(--c);display:grid;place-items:center;flex:none}#next span{display:none}
 #next.more{width:auto;display:flex;align-items:center;gap:10px;padding:0 20px 0 24px;border-radius:27px;font-size:1.1rem;box-shadow:0 6px 18px #10202f40}#next.more span{display:inline}
-#hint{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);width:max-content;max-width:88%;background:var(--n);color:var(--c);border-radius:12px;padding:10px 16px;text-align:center;font-weight:600;line-height:1.3}
+#hint{position:absolute;z-index:1;left:50%;bottom:92px;transform:translateX(-50%);width:max-content;max-width:88%;background:var(--n);color:var(--c);border-radius:12px;padding:10px 16px;text-align:center;font-weight:600;line-height:1.3}
 #rank{max-width:860px!important}
 .sum{background:var(--n);color:var(--c);border-radius:16px;padding:16px 18px;margin-bottom:12px}.sum b{font:700 1.7rem/1.1 'Barlow Condensed',Impact,sans-serif;display:block;margin:2px 0 6px;text-wrap:balance}.sum p{line-height:1.35;font-size:.98rem}
 .so{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.so button{min-height:44px;padding:6px 11px;font-size:.92rem;border-width:1.5px}
@@ -232,8 +232,9 @@ const NOM=['Video','Votación','Interés y encuesta','Preguntas frecuentes'];let
 const mira=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;sec=SEC.indexOf(e.target);if(!llego.has(sec)){llego.add(sec);ev('section_viewed',{seccion:NOM[sec]})}pregunta()}),{rootMargin:'-50% 0px -49% 0px'});SEC.forEach(s=>mira.observe(s));
 $('next').onclick=()=>{$('hint').hidden=true;$('op').scrollIntoView()};
 // La votación no se abandona por accidente: en el borde, el primer gesto avisa y el siguiente continúa.
-let armed=0,ht;const leave=dir=>{const now=performance.now();if(dir<0||S.sent||now<armed){armed=0;$('hint').hidden=true;(dir<0?$('hero'):$('op')).scrollIntoView();return true}
-armed=now+4000;$('hint').textContent=nr()?'Envía tu respuesta o sigue bajando para continuar':'Sigue bajando para continuar sin votar';$('hint').hidden=false;clearTimeout(ht);ht=setTimeout(()=>{$('hint').hidden=true},4000)};
+let armed=0,ht;const avisa=t=>{$('hint').textContent=t;$('hint').hidden=false;clearTimeout(ht);ht=setTimeout(()=>{$('hint').hidden=true},4000)};
+const leave=dir=>{const now=performance.now();if(dir<0||S.sent||now<armed){armed=0;$('hint').hidden=true;(dir<0?$('hero'):$('op')).scrollIntoView();return true}
+armed=now+4000;avisa(nr()?'Envía tu respuesta o sigue bajando para continuar':'Sigue bajando para continuar sin votar')};
 const L=$('list'),room=d=>d>0?L.scrollHeight-L.clientHeight-L.scrollTop:L.scrollTop;let ty=null,edge=false,td=0;
 $('func').addEventListener('touchstart',e=>{ty=e.touches.length==1?e.touches[0].clientY:null;td=0;edge=null},{passive:true});
 $('func').addEventListener('touchmove',e=>{if(ty===null)return;td=ty-e.touches[0].clientY;if(edge===null&&Math.abs(td)>3)edge=!L.contains(e.target)||room(td)<=2;if(edge&&e.cancelable)e.preventDefault()},{passive:false});
@@ -374,7 +375,8 @@ const fill=()=>{$('le').textContent='';const r=S.t&&[...$('lf').querySelectorAll
 // El formulario es uno solo: "Me interesa" lo lleva al modal y, al cerrarlo, vuelve a la encuesta con lo que la persona haya escrito.
 $('mi').onclick=()=>{stopCd();v.pause();ev('interest_clicked',{segundo:Math.round(v.currentTime)});fill();$('cmf').append($('lf'));$('lf').hidden=$('cmf').hidden=false;$('cmo').hidden=true;$('cm').showModal();$('cm').scrollTop=0;$('lh').focus({preventScroll:true})};
 $('cmx').onclick=$('cmv').onclick=()=>$('cm').close();
-$('cm').onclose=()=>{$('quiz').before($('lf'));$('le').textContent='';quiz();if(v.ended)$('play').hidden=false;else if($('play').hidden)v.play().then(label).catch(()=>{$('play').hidden=false})};
+// Al cerrarlo, el video sigue donde iba; si ya había terminado, pasa a la votación.
+$('cm').onclose=()=>{$('quiz').before($('lf'));$('le').textContent='';quiz();if(v.ended)toFunc();else if($('play').hidden)v.play().then(label).catch(()=>{$('play').hidden=false})};
 $('lno').onclick=()=>{if($('cm').open)return $('cm').close();S.noLead=true;save();form=false;quiz();go()};
 if(form)fill();quiz();paint();
 $('lf').onsubmit=async e=>{e.preventDefault();const tel=$('lt').value.replace(/[^\d+]/g,''),bad=(m,el)=>{$('le').textContent=m;el.focus()};
@@ -386,7 +388,7 @@ const con=acepta('contacto',$('lct')),origen=$('cm').open?'video':'encuesta';$('
 const free=()=>{$('ls').disabled=false;$('ls').textContent='Enviar'};if(!ok){free();return bad(''+(ON?'No pudimos enviar tus datos. Revisa tu conexión o desactiva el bloqueador de anuncios e intenta de nuevo.':'Versión de prueba: tus datos no se enviaron.')+'',$('ls'))}
 const newKind=S.t!==t.value;S.lead=true;S.t=t.value;save();if(!S.con)autoriza(con);ev('contact_left',{origen});$('mi').hidden=true;if(newKind&&S.sent=='ph')vote();free();$('lf').reset();
 // Desde el video, dejar los datos equivale a responder Sí: la encuesta sigue directo en las preguntas.
-if(origen=='video'){if(S.a.int=='Sí'){form=false;quiz()}else pick('Sí');if($('cm').open){$('cmf').hidden=true;$('cmo').hidden=false;$('cmt').focus()}return}
+if(origen=='video'){if(S.a.int=='Sí'){form=false;quiz()}else pick('Sí');if($('cm').open&&v.ended){$('cm').close();avisa('¡Gracias! Recibimos tus datos.')}else if($('cm').open){$('cmf').hidden=true;$('cmo').hidden=false;$('cmt').focus()}return}
 const was=form;form=false;quiz();if(was)go()};
 
 }
